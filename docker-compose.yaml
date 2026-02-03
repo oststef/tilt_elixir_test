@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: docker.io/supabase/postgres:17.4.1.036
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_DB: tilt_test_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data: {}

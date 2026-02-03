@@ -1,0 +1,30 @@
+# Use the full Elixir image, not the slim Debian runner
+ARG ELIXIR_VERSION=1.19.5
+ARG OTP_VERSION=28.3.1
+ARG DEBIAN_VERSION=trixie-20260202-slim
+
+FROM docker.io/hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}
+
+# Install build-essential for any C dependencies (like bcrypt or argon2)
+RUN apt-get update && apt-get install -y build-essential git \
+  && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Install Hex + Rebar
+RUN mix local.hex --force && mix local.rebar --force
+
+# We stay in "dev" env for Tilt
+ENV MIX_ENV="dev"
+
+# Install dependencies
+COPY mix.exs mix.lock ./
+RUN mix deps.get
+
+# Copy the rest of the code
+COPY . .
+
+RUN mix compile
+
+# This command uses 'mix', which is now available because we are using the Elixir image
+CMD ["mix", "phx.server"]
